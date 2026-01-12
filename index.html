@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>餘數計算器 - 創立工作室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.25s ease;
+            font-family: 'Microsoft JhengHei', sans-serif;
+        }
+        body {
+            background-color: #e8ebf2;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* 頂部LOGO */
+        .top-logo {
+            margin-bottom: 20px;
+        }
+        .logo-container {
+            position: relative;
+            width: 300px;
+            height: 120px;
+        }
+        .logo-shape {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 60px;
+            height: 90px;
+        }
+        .shape-rect {
+            width: 30px;
+            height: 90px;
+            background: #FFB100;
+            position: absolute;
+        }
+        .shape-angle {
+            position: absolute;
+            top: 0;
+            left: 30px;
+            width: 30px;
+            height: 65px;
+            background: #FFB100;
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+        }
+        .shape-curve {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 90px;
+            height: 8px;
+            background: #FFB100;
+            border-radius: 0 0 40px 0;
+        }
+        .logo-text {
+            position: absolute;
+            top: 25px;
+            left: 70px;
+        }
+        .text-pinyin {
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+        .pinyin-chuanli {
+            color: #333;
+        }
+        .pinyin-gongzuoshi {
+            color: #FFB100;
+        }
+        .text-chinese {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            letter-spacing: 2px;
+        }
+        /* 計算器容器 */
+        .calculator {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 450px;
+        }
+        .calc-title {
+            font-size: 22px;
+            color: #16325c;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #2196f3;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+        }
+        .btn-calculate {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #2196f3, #1976d2);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .btn-calculate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 3px 8px rgba(33, 150, 243, 0.2);
+        }
+        .result {
+            padding: 20px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            color: #333;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .result span {
+            color: #16325c;
+            font-weight: 600;
+        }
+        .error {
+            color: #f44336;
+            font-weight: 500;
+        }
+        /* 行動裝置適配 */
+        @media (max-width: 480px) {
+            .logo-container {
+                transform: scale(0.8);
+            }
+            .calculator {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 頂部LOGO -->
+    <div class="top-logo">
+        <div class="logo-container">
+            <div class="logo-shape">
+                <div class="shape-rect"></div>
+                <div class="shape-angle"></div>
+                <div class="shape-curve"></div>
+            </div>
+            <div class="logo-text">
+                <div class="text-pinyin">
+                    <span class="pinyin-chuanli">CHUANGLI</span>
+                    <span class="pinyin-gongzuoshi">GONGZUOSHI</span>
+                </div>
+                <div class="text-chinese">創立工作室</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 餘數計算器主體 -->
+    <div class="calculator">
+        <h2 class="calc-title">餘數計算器</h2>
+        <div class="input-group">
+            <label for="dividend">被除數 (被除数)</label>
+            <input type="number" id="dividend" placeholder="請輸入數字，例如 10、-7">
+        </div>
+        <div class="input-group">
+            <label for="divisor">除數 (除数)</label>
+            <input type="number" id="divisor" placeholder="請輸入非零數字，例如 3、-4">
+        </div>
+        <button class="btn-calculate" onclick="calculateRemainder()">計算結果</button>
+        <div class="result" id="result">請輸入數字後點擊計算</div>
+    </div>
+
+    <script>
+        function calculateRemainder() {
+            const dividend = parseInt(document.getElementById('dividend').value);
+            const divisor = parseInt(document.getElementById('divisor').value);
+            const resultEl = document.getElementById('result');
+            
+            // 清空樣式
+            resultEl.classList.remove('error');
+            resultEl.innerHTML = '';
+
+            // 輸入驗證
+            if (isNaN(dividend) || isNaN(divisor)) {
+                resultEl.textContent = '錯誤：請輸入有效的整數';
+                resultEl.classList.add('error');
+                return;
+            }
+            if (divisor === 0) {
+                resultEl.textContent = '錯誤：除數不能為 0';
+                resultEl.classList.add('error');
+                return;
+            }
+
+            // 計算商數與餘數 (餘數與除數同號)
+            const quotient = Math.floor(dividend / divisor);
+            const remainder = ((dividend % divisor) + divisor) % divisor;
+            
+            // 顯示完整結果
+            resultEl.innerHTML = `
+                ${dividend} ÷ ${divisor} = <span>${quotient}</span> 餘 <span>${remainder}</span>
+                <br>驗算：${divisor} × ${quotient} + ${remainder} = ${divisor * quotient + remainder}
+            `;
+        }
+    </script>
+</body>
+</html>
